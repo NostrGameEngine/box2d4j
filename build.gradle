@@ -158,6 +158,13 @@ publishing {
     }
 }
 
+// Keep the conventional all-publications task name available for local builds.
+tasks.register('publishAllPublicationsToMavenLocal') {
+    group = 'publishing'
+    description = 'Publishes all Maven publications to the local Maven repository.'
+    dependsOn tasks.named('publishToMavenLocal')
+}
+
 def signingKey = System.getenv('GPG_PRIVATE_KEY') ?: findProperty('signingKey')
 def signingPassword = System.getenv('GPG_PASSPHRASE') ?: findProperty('signingPassword')
 if (signingKey && signingPassword) {
