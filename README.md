@@ -109,4 +109,8 @@ Java objects and collections remain managed by the JVM.
 - [Upstream porting guide](UPSTREAM_PORTING_GUIDE.md) documents Java
   adaptations and the upgrade workflow.
 
-[MIT License](LICENSE)
+## License
+
+box2d4j is a Java port of Erin Catto's Box2D v3.1.1. Nostr Game Engine licenses
+its contributions under the [MIT License](LICENSE). Box2D retains its
+[original MIT license and copyright notice](LICENSE-BOX2D).

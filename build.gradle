@@ -98,9 +98,11 @@ tasks.register('parityTest', Test) {
     }
 }
 
-tasks.named('jar') {
-    from('LICENSE') {
-        into 'META-INF'
+['jar', 'sourcesJar', 'javadocJar'].each { taskName ->
+    tasks.named(taskName, Jar) {
+        from(files('LICENSE', 'LICENSE-BOX2D')) {
+            into 'META-INF'
+        }
     }
 }
 
