@@ -1,46 +1,76 @@
-# Porting Status
+# Porting Status and Feature Parity
 
-Upstream reference: `vendor/box2d` at Box2D `v3.1.1`
-(`8c661469c9507d3ad6fbd2fea3f1aa71669c2fe3`).
+The Java port targets Box2D `v3.1.1` at commit
+`8c661469c9507d3ad6fbd2fea3f1aa71669c2fe3` in `vendor/box2d`.
+The [feature matrix](#feature-matrix) summarizes coverage.
+[Verification](#verification) records the test totals and scenario evidence.
+The [upstream porting guide](UPSTREAM_PORTING_GUIDE.md) documents the Java
+adaptations and upgrade workflow.
 
-Audit date: 2026-07-12.
+## Public API and samples
 
-## Current Snapshot
+- `PublicApiSurfaceTest` checks the Java API against the vendored headers.
+  The port exposes all 422 `B2_API` and 73 public `B2_INLINE` names as
+  static Java methods. The test and probe inventory references all 422
+  exported names.
+- Java represents all 71 public struct definitions, 16 callback typedefs,
+  six public `static const` values, and 168 enumerators across five enums.
+  The five storage fields marked private in upstream `b2DynamicTree` stay
+  internal. Enum values match upstream exactly as Java `int` constants.
+- The headless catalog contains 110 active upstream sample creators and
+  the HelloWorld tutorial. Upstream excludes the `Mover2` experiment with
+  `#if 0`. `SampleBindingCoverageTest` checks `SampleRuntime` debugger
+  bindings for 59 interactive entries.
 
-- The public header surface is complete by name: all 422 upstream `B2_API`
-  functions and all 73 `B2_INLINE` functions are represented by public static
-  Java entry points. All 71 public struct definitions, 16 callback typedefs,
-  and six public `static const` values are represented by Java classes,
-  functional interfaces, or fields. All public struct field names are
-  represented except the five `b2DynamicTree` storage arrays explicitly
-  marked private upstream. All 168 values in the five public enums use exact
-  matching `int` constants.
-- The current test partition contains 175 suites and 207 tests with no overlap:
-  `unitTest` has 21 suites/39 tests and `parityTest` has 154 suites/168 tests.
-  Both tasks pass with zero failures, errors, or skips.
-- Native parity uses 153 C probe sources and one C++ multithreading probe. The
-  C17 commands define `_POSIX_C_SOURCE=200809L` and link `libm`, so the same
-  probes pass with Apple Clang on macOS and Clang/glibc on the Ubuntu CI runner.
-- The headless catalog contains all 110 active upstream sample creators plus
-  HelloWorld. Fifty-nine inventoried interactive entries register controls for
-  the graphical debugger through `SampleRuntime`.
-- The Java 11 core artifact, source JAR, Javadoc JAR, and Maven POM are produced
-  by Gradle. GitHub Actions runs independent build, unit, and parity jobs and
-  gates Maven Central snapshot/release publishing on all three jobs succeeding.
-- This is broad behavioral parity, not a claim that finite tests prove every
-  unbounded simulation or callback sequence. No divergence remains in the
-  currently registered or extended-audit scenarios.
-  `FEATURE_PARITY.md` is the concise gap matrix; the sections below preserve
-  detailed implementation evidence.
+## Feature matrix
+
+**Covered** indicates a direct C/C++ comparison or a focused Java test. **Covered
+at tested horizons** applies to the inputs, platform configurations, and step
+counts exercised by the scenarios. **Partial** indicates incomplete coverage
+of a known upstream path. **Missing** indicates an unimplemented path.
+
+| Area | Coverage | Evidence |
+| --- | --- | --- |
+| Math, geometry, GJK, shape cast, TOI, and manifolds | Covered | Raw-float probes cover 512 QuickHull clouds, 512 shape ray casts, 2,048 distance/cast/TOI inputs, and 1,024 manifold cases. |
+| Dynamic tree and broad phase | Covered | Traversal, casts, rebuilds, proxy reuse, pair order, bounds, categories, and invariants. |
+| Worlds, bodies, shapes, chains, and joints | Covered at tested horizons | Lifecycle and property tests plus eight generated worlds with 96 scripted bodies, 24 joints, and 4,800 aggregate steps. |
+| Public defaults and preconditions | Covered for audited inputs | All 17 default constructors, definition cookies, 104 assertion cases, and six non-asserting controls. |
+| Solver, graph colors, and sleep islands | Covered at tested horizons | Falling Hinges, joint and sleep transitions, remove-swap order, and registered scene runs. |
+| Queries, casts, movers, explosions, callbacks, and events | Covered | Exact query/cast outputs, 4,800 sensor checkpoints, transient event counts, callback arguments, and callback lifecycle. |
+| Continuous collision and bullets | Covered at tested horizons | All 15 active Continuous samples plus Pinball, moving kinematic targets, and temporary-manifold pre-solve decisions at TOI. |
+| Task scheduling | Covered | Serial fallback, exclusive worker indices, stage barriers, and native comparisons at 1, 2, 4, and 8 workers. |
+| Explicit allocation hooks | Covered | Direct-buffer defaults, allocator/free invocation, 32-byte size/alignment forwarding, and byte accounting. |
+| Sample catalog and debugger controls | Covered for inventoried entries | 111 headless entry points, 59 interactive bindings, and focused tests for drag lifecycle, stepping, and frame exchange. |
+| Debug draw | Covered | Draw callback comparisons cover shapes, joints, islands, contacts, bounds, labels, and graph colors. |
+| Profiling, counters, and memory reports | Covered with Java adaptations | All 22 profile fields, tree heights, solver phase activity, and explicit buffer accounting. |
+| Allocation pressure | Measured | [Performance](PERFORMANCE.md) reports JMH results across scenes, collision APIs, tree operations, debug capture, and multithreaded stepping. |
+| World locking and step arguments | Covered | Reentrant access guards, exception-safe unlock, invalid step arguments, and zero-time event clearing. |
+| Long-horizon numeric parity | Covered at tested horizons | The registered long-horizon runs compare exact results through 2,400 steps. Driving, Scissor Lift, Card House, and Gear Lift also compare native SIMD and scalar C builds. |
+
+## Java adaptations
+
+- The public API maps pointer outputs to return values, result objects, or
+  arrays. Debug draw lambdas can capture context, and `b2DebugDraw.context`
+  remains available.
+- Java objects and collections hold solver state. `b2Counters.stackUsed`
+  is zero, `taskCount` counts Java task-stage dispatches, and the memory
+  dump reports live counts for Java-managed storage.
+- Java uses a scalar solver. The Card House test compares raw results at
+  2,400 steps with native ARM64 NEON and with `BOX2D_DISABLE_SIMD`.
+  Motor Joint uses `b2ComputeCosSin` on both sides for its solver comparison.
+  The original sample's platform `sinf`/`cosf` target first differed from
+  the Java sample at step 111 on the original audit machine.
+- The embedding application supplies task scheduling through `B2TaskScheduler`
+  or the C-style world callbacks. The debugger owns the executor adapter.
+  Samples and the debugger use separate source sets from the published core.
 
 ## Implemented
+
+### Core and tooling
 
 - Gradle Java 11 project with wrapper, separate core/sample/debugger source
   sets, sources/Javadoc artifacts, Maven publishing/signing, and Nexus Publish
   Plugin configuration for `org.ngengine:box2d4j`.
-- A single GitHub Actions workflow with independent `build`, `unit-tests`, and
-  `parity-tests` jobs plus gated snapshot publishing on branch pushes and
-  Maven Central release publishing on `release.published`.
 - C-style public names for structs and functions under `org.box2d4j`.
 - `DefaultDefinitionsParityTest` compares all 17 public `b2Default...`
   constructors with C, including null callback/context fields, worker count,
@@ -62,6 +92,8 @@ Audit date: 2026-07-12.
   It honors `minRange`, keeps worker indices exclusive in `[0, workerCount)`,
   waits for every submitted range before propagating task failures, and shuts
   down its pool with the sample session.
+### Core behavior
+
 - Foundation/math/id/bitset/hash-set utilities, with selected deterministic
   math outputs, id packing/unpacking, bitset behavior, and hash-set capacity/
   byte accounting compared against upstream C.
@@ -429,6 +461,8 @@ Audit date: 2026-07-12.
   contracts, thread yielding, assert callback forwarding, configurable length
   units, and public vector/rotation/plane/ray validation helpers.
 - World/body/shape API coverage used by the public surface and parity suites.
+### Samples, debugger, and allocation
+
 - Headless sample entry points under `src/samples/java`, including the
   HelloWorld physics sample wired to the same 90-step scenario used by the
   upstream C parity probe and the Determinism/Falling Hinges sample wired to
@@ -500,11 +534,10 @@ Audit date: 2026-07-12.
   Manifold, Manifold, and Dynamic Tree.
 - The graphical session retains the final sample world and continues stepping
   it indefinitely after the finite headless parity horizon. `SampleRuntime`
-  bindings are registered thread-locally and applied on the simulation thread;
-  the debugger currently exposes Pinball's upstream hold-to-flip `Space`
-  control, a motor-speed stepper for Benchmark/Spinner, and Gear Lift's Motor,
-  Max Torque, and Speed controls with upstream `A`/`D` key holds. Headless
-  `run()` behavior and output remain unchanged.
+  bindings are registered thread-locally and applied on the simulation thread.
+  Examples include Pinball's hold-to-flip `Space` control, Benchmark/Spinner's
+  motor-speed stepper, and Gear Lift's Motor, Max Torque, and Speed controls
+  with `A`/`D` key holds.
 - The graphical session is non-blocking with respect to jMonkeyEngine. A
   dedicated simulation thread owns step, debug draw, and counter capture, then
   publishes reusable batches through a three-frame `latest frame wins`
@@ -515,16 +548,12 @@ Audit date: 2026-07-12.
   slower than physics.
 - Solver body state, typed joint/contact constraints, constraint-color lists,
   and softness records are reused per world or per owning slot. Thread-local
-  mark/release scratch covers hot contact/revolute math, polygon collision,
-  dynamic-tree query/ray/shape traversal, and rebuild traversal. A 1,200-step Bridge profile with
-  a 256 MB G1 heap improved from 14 to 3 young collections. The repeatable
-  JMH 1.37 matrix profiles all 16 upstream Benchmark scenes, Large World,
-  collision APIs, tree operations, debug capture, and 1/2/4/8-worker stepping.
-  Tree ray cast and shape cast now allocate only their 24-byte public result in
-  the measured steady state. Per-world profile/event output reuse and empty
-  pipeline fast paths reduced the Java 11 JMH empty-world baseline from 984
-  B/step to approximately 0.004 B/step. Collision manifold/active-event construction and
-  selected CCD and all-diagnostics debug-draw paths remain allocation work.
+  scratch covers contact/revolute math, polygon collision, and tree traversal
+  and rebuilds. [Performance](PERFORMANCE.md) records allocation measurements
+  and the remaining hot spots.
+
+### Native probes
+
 - C parity probes that compile the vendored Box2D C sources and compare
   allocator behavior, selected math outputs, id packing/unpacking, bitset and
   hash-set behavior, shape unit helpers, AABB collision helpers, distance
@@ -571,17 +600,22 @@ Audit date: 2026-07-12.
 
 ## Verification
 
-- `./gradlew unitTest --rerun-tasks` currently runs 42 tests in 23 suites; all
-  pass with zero skips, failures, or errors.
-- `./gradlew parityTest --rerun-tasks` currently runs 168 tests in 154 suites;
-  all pass with zero skips, failures, or errors. On the current worktree it
-  completed in 8m26s; the separate `unitTest assemble --rerun-tasks` gate
-  completed in 11s on the audit machine.
-  The preceding 125-suite partition passed on the Ubuntu GitHub Actions runner
-  in 15m14s after the native commands were made C17/glibc portable.
-- The task filters cover all 175 test classes exactly once: unit tests exclude
-  parity/sample/multithreading classes, while parity tests include those three
-  groups.
+The December 10, 2026 run at `756d058` passed all 210 tests with zero failures,
+errors, or skips on macOS ARM64 with JDK 11.
+
+| Gradle task | Suites | Tests |
+| --- | ---: | ---: |
+| `unitTest` | 23 | 42 |
+| `parityTest` | 154 | 168 |
+
+The tasks cover distinct suites. `unitTest` includes API inventories, sample
+bindings, and debugger infrastructure. `parityTest` selects parity and sample
+test classes plus `MultithreadingTest`. The native references comprise 153 C
+probe sources and one C++ probe. C17 builds define `_POSIX_C_SOURCE=200809L`
+and link `libm` for macOS and Linux compatibility.
+
+### Debugger evidence
+
 - `./gradlew runDebugger` has been visually verified on macOS through the
   compositor with HelloWorld, Joints/Ragdoll, and Benchmark/Spinner; the
   rendered scene, controls, catalog, and live counters remain visible under
@@ -603,16 +637,8 @@ Audit date: 2026-07-12.
 - World/Large World was rendered automatically after the asynchronous viewer
   change and then run interactively for more than 20 seconds with four task
   workers, without a locked-world assertion, deadlock, or render failure.
-- The headless suite contains 111 entry points: all 110 active upstream
-  `RegisterSample` creators plus the standalone HelloWorld tutorial. The
-  disabled experimental `Mover2` block under `#if 0` is excluded from this
-  inventory.
-- `PublicApiSurfaceTest` derives the public inventory from the vendored headers
-  and finds all 422 `B2_API` and 73 `B2_INLINE` function names, all 71 struct
-  definitions and their public fields, all 16 callback typedefs, all six
-  public `static const` values, and all 168 public enumerators represented in
-  Java. A repository-wide test/probe inventory finds zero exported names
-  without a direct reference.
+### Scheduler, benchmark scenes, and public utilities
+
 - `MultithreadingTest` compiles a C++17 thread-pool probe against the upstream
   C17 Box2D sources and matches the official Falling Hinges sleep step (`288`)
   and transform hash (`0x35467e1e`) in both C++ and Java using 1, 2, 4, and 8
@@ -643,6 +669,8 @@ Audit date: 2026-07-12.
   hash-set byte accounting.
 - `ShapeUnitParityTest` passes for upstream shape mass, capsule mass bounds,
   shape AABB, point-in-shape, and ray-cast unit slices against upstream C.
+### Upstream sample comparisons
+
 - `SingleBoxSampleTest` passes for the upstream Stacking/Single Box sample's
   body transform, velocity, contact count, and awake count after 2400 steps against
   upstream C.
@@ -883,7 +911,7 @@ Audit date: 2026-07-12.
   upstream reverse body-shape list and dynamic-tree query order. Sensor overlap
   collection also queries the three broad-phase trees, and the Java human helper
   now enables sensor events on the torso only, matching `Human_EnableSensorEvents`.
-  The registered CI horizon is 2400 steps. The former step-996 gap was closed
+  The former step-996 gap was closed
   by applying overflow restitution before graph-color restitution and preserving their distinct
   scalar/SIMD arithmetic paths, matching upstream solver stage order.
 - `PlatformerSampleTest` passes for the upstream Events/Platformer sample's
@@ -895,7 +923,7 @@ Audit date: 2026-07-12.
   five-shape boundary, 50 spawned dynamic bodies with deterministic random
   polygons, body move events, sleep tracking, final world counters, and all
   tracked dynamic body transforms/velocities/shape/contact/sleep states after
-  2400 bit-exact CI steps against native upstream C. The corrected continuous
+  2400 bit-exact steps against native upstream C. The corrected continuous
   collision shape traversal and dynamic-tree query close the former step-171
   gap.
 - `MoverSampleTest` passes for the upstream Character/Mover sample's two SVG
@@ -990,6 +1018,8 @@ Audit date: 2026-07-12.
   sample's default and GUI-style mixed proxy cases, including proxy counts,
   simplex cache indices, distance output, iteration count, and debug
   simplex-count behavior against upstream C.
+### Core parity probes
+
 - `DistanceParityTest` passes with exact C/Java parity for
   `b2SegmentDistance`, `b2ShapeDistance`, `b2ShapeCast`, and
   `b2TimeOfImpact`, plus 2048 deterministic raw-bit cases covering segment
@@ -1175,8 +1205,9 @@ Audit date: 2026-07-12.
   exact C parity across sub-stepped linear/angular integration.
 - `KinematicExtentParityTest` compares centered/off-center kinematic sleep and
   raw final rotation bits against C.
-- `WorldCapacityParityTest` covers null return on pool exhaustion plus exact
-  slot index/generation reuse; `ArrayCapacityTest` covers bounded Java outputs.
+- `WorldCapacityParityTest` checks the null ID on exhaustion, slot reuse, the
+  16-bit generation increment, and stale-handle invalidation.
+  `ArrayCapacityTest` covers bounded Java outputs.
 - `StaleDestroyParityTest` compares all five explicit destruction families on
   expired handles with C; `NullIdIsolationTest` protects Java value semantics.
 - `ContactCreationParityTest` passes for broad-phase pair update/contact
@@ -1194,21 +1225,15 @@ Audit date: 2026-07-12.
   `org.box2d4j.samples.FallingHinges` sample sleep step (`288`) and transform
   hash (`0x35467e1e`) against the upstream C determinism helper.
 
-Current C HelloWorld result:
+C and Java produce the same HelloWorld output at 2,400 steps.
 
 ```text
 hello -8.30699282e-05 0.999911129 -5.57434032e-06
 ```
 
-Current Java solver result:
+## Verification scope
 
-```text
-hello -8.30699282e-05 0.999911129 -5.57434032e-06
-```
-
-## Known Gaps
-
-No Box2D v3.1.1 implementation gap is currently known. The evidence boundary
-and deliberate Java/runtime adaptations are maintained in `FEATURE_PARITY.md`;
-additional generated cases and longer horizons remain useful regression work,
-not missing port functionality.
+There are no known unimplemented Box2D v3.1.1 paths. Exact comparisons
+establish parity for the registered inputs, callback sequences, platform
+configurations, and step counts. The graphical debugger's interactive coverage
+includes the inventoried bindings and the sessions described above.

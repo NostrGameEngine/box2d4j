@@ -6,10 +6,8 @@ why they exist, and which invariants an automated or human porting pass must
 preserve.
 
 Read this guide before changing the vendored Box2D revision. Also read
-[`FEATURE_PARITY.md`](FEATURE_PARITY.md), [`PORTING_STATUS.md`](PORTING_STATUS.md),
-and [`PERFORMANCE.md`](PERFORMANCE.md). Those files describe the current
-evidence and performance baseline; this file describes how to evolve the port
-without accidentally changing its design.
+[`PORTING_STATUS.md`](PORTING_STATUS.md) and [`PERFORMANCE.md`](PERFORMANCE.md).
+Those files describe the current evidence and performance baseline.
 
 ## Current Baseline
 
@@ -18,7 +16,7 @@ without accidentally changing its design.
 - Upstream commit: `8c661469c9507d3ad6fbd2fea3f1aa71669c2fe3`
 - Local reference: the `vendor/box2d` Git submodule
 - Language target: pure Java 11
-- Published coordinates: `org.ngengine:box2d4j`
+- Default Maven coordinates: `org.ngengine:box2d4j:3.1.1-SNAPSHOT`
 - Native bridge policy: no JNI in the core artifact
 
 The submodule is not merely an attribution copy. Unit tests inspect its public
@@ -33,7 +31,8 @@ When goals conflict, use this order:
    floating-point results.
 2. Preserve the upstream public names and API concepts so code can be compared
    mechanically with the C implementation.
-3. Keep the core pure Java 11 and usable on restricted runtimes such as TVM.
+3. Keep the core pure Java 11 for use in restricted runtimes. Let the
+   embedding application supply runtime-specific services such as task scheduling.
 4. Avoid steady-state allocations in simulation hot paths without allowing
    pooled or scratch values to escape.
 5. Keep Java-only conveniences additive. They must not replace or obscure the
@@ -156,9 +155,11 @@ that model:
 - The core provides no scheduler implementation and has no dependency on
   `ExecutorService`.
 - With no hooks configured, the world follows the serial path.
-- A scheduler must honor `minRange`, finish every submitted range before
-  returning from `finish`, and provide an exclusive `workerIndex` in
-  `[0, workerCount)` while a callback executes.
+- A scheduler should use `minRange` as the minimum range size when
+  `itemCount >= minRange`. It must provide an exclusive `workerIndex` in
+  `[0, workerCount)` while each callback runs and return from `finish` only
+  after every submitted range in that handle completes. An `enqueue` that
+  completes the work inline returns `null`.
 - Parallel stages and their barriers must follow upstream. Broad-phase
   mutation and overflow constraints remain serial where ordering requires it.
 
@@ -279,9 +280,14 @@ native probes, and JMH are development inputs and must not leak into the core
 POM or runtime dependency graph. Keep `options.release = 11` and verify the
 result with a Java 11 toolchain even when development occurs on a newer JDK.
 
-The CI workflow has independent build, unit-test, and parity-test jobs. Snapshot
-or release publication is gated on all three. A release tag sets the Maven
-version; normal pushes publish the configured snapshot.
+The [CI workflow](.github/workflows/ci.yml) gates publication on its build,
+unit-test, and parity-test jobs. Branch pushes publish the configured snapshot.
+A published GitHub release uses the tag as the Maven version after stripping a
+leading `v`.
+
+For local builds, `publishAllPublicationsToDistFolderRepository` writes to
+`build/repository`. `publishToMavenLocal` and its alias
+`publishAllPublicationsToMavenLocal` write to the local Maven repository.
 
 ## Upgrade Workflow
 
@@ -431,19 +437,20 @@ regression whenever new scratch storage is introduced.
 Before declaring parity, update:
 
 - `README.md` version and high-level capabilities;
-- `FEATURE_PARITY.md` inventory, status matrix, and verification boundary;
-- `PORTING_STATUS.md` detailed evidence and any known gaps;
+- `PORTING_STATUS.md` inventory, feature matrix, verification evidence, and
+  any known gaps;
 - `PERFORMANCE.md` only when measurements or allocation design changed;
 - this guide when a new deliberate divergence or maintenance rule was added;
 - Gradle/CI version strings and Maven metadata.
 
-Status documents must distinguish `Covered`, `Covered at tested horizons`,
+The feature matrix must distinguish `Covered`, `Covered at tested horizons`,
 `Partial`, and `Missing`. Never turn finite test coverage into an unqualified
 claim of mathematical equivalence.
 
 ## Verification Commands
 
-The minimum local gate is:
+Run the Gradle wrapper with JDK 11 and initialize the Box2D submodule before
+running the verification tasks.
 
 ```bash
 ./gradlew --no-daemon clean unitTest assemble
@@ -461,8 +468,8 @@ run the relevant subset of:
 ./gradlew --no-daemon jmh -PjmhProfiler=jfr
 ```
 
-`parityTest` requires a functioning C/C++ compiler and is intentionally slower
-than `unitTest`. Do not substitute a Java-only test run for native parity.
+`parityTest` requires `clang` and `clang++` on `PATH`. It compiles the vendored
+Box2D sources and runs the native comparisons.
 
 ## Common Porting Traps
 
@@ -516,8 +523,8 @@ An upgrade is complete only when all applicable items below are true:
 - [ ] Relevant long-horizon and generated-world comparisons pass.
 - [ ] JMH/JFR shows no unexplained hot-path allocation or major regression.
 - [ ] The debugger runs without live-world access from the render thread.
-- [ ] README, feature parity, porting status, performance notes, versions, and
-      CI metadata describe the new baseline accurately.
+- [ ] README, porting status, performance notes, versions, and CI metadata
+      describe the new baseline accurately.
 - [ ] Remaining differences are explicitly classified as deliberate,
       partial, missing, or platform-dependent.
 
@@ -530,9 +537,9 @@ to the repository:
 Update box2d4j from its current vendored Box2D baseline to <target tag or
 commit> from https://github.com/erincatto/box2d.
 
-Before editing, read UPSTREAM_PORTING_GUIDE.md, FEATURE_PARITY.md,
-PORTING_STATUS.md, PERFORMANCE.md, README.md, and the live Gradle/source-set
-configuration. Treat UPSTREAM_PORTING_GUIDE.md as the maintenance contract.
+Before editing, read UPSTREAM_PORTING_GUIDE.md, PORTING_STATUS.md,
+PERFORMANCE.md, README.md, and the live Gradle/source-set configuration.
+Treat UPSTREAM_PORTING_GUIDE.md as the maintenance contract.
 
 Fetch and pin vendor/box2d to the exact target commit, record the old/new SHAs,
 and inventory every change in include/, src/, samples/, tests, task stages,
@@ -554,9 +561,9 @@ without documenting and proving the platform-specific reason.
 
 Run clean unitTest, parityTest, and assemble. Profile changed hot paths with
 JMH/JFR, preserve reentrant thread-local scratch non-escape rules, and add
-regressions for new pooling. Finally update README.md, FEATURE_PARITY.md,
-PORTING_STATUS.md, PERFORMANCE.md when applicable, this guide when decisions
-change, Gradle/CI version metadata, and report every remaining gap explicitly.
+regressions for new pooling. Finally update README.md, PORTING_STATUS.md,
+PERFORMANCE.md when applicable, this guide when decisions change, and Gradle/CI
+version metadata. Report every remaining gap explicitly.
 Do not claim complete parity solely because finite tests pass.
 ```
 
