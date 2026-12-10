@@ -5,6 +5,14 @@ An experimental Java 11 port of the
 The core uses no JNI and preserves Box2D's `b2...` API names. Most functions
 are static methods on `org.box2d4j.B2`.
 
+> [!WARNING]
+> **box2d4j is an experimental, AI-assisted port with limited human review.**
+> Treat it as pre-production software and validate it against your own
+> workloads before relying on it in an engine or application.
+>
+> The initial port used GPT-5.5 and GPT-5.6-Sol. Subsequent porting, parity
+> work, debugger development, and fixes used GPT-5.6-Sol.
+
 ## Quick start
 
 Add the core JAR from `build/libs/` to your classpath and save this example as
