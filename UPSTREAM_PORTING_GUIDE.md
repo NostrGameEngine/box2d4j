@@ -47,10 +47,10 @@ object-oriented facade.
 | Path | Role during an upgrade |
 | --- | --- |
 | `vendor/box2d` | Exact upstream source and native parity reference |
-| `src/main/java/org/box2d4j` | Published Java 11 core API and implementation |
-| `src/samples/java/org/box2d4j/samples` | Headless ports of upstream samples and interactive binding metadata |
-| `src/debugger/java/org/box2d4j/debugger` | jMonkeyEngine viewer and JVM-specific scheduler adapter |
-| `src/test/java/org/box2d4j` | Java regressions, API inventories, and C/C++ parity drivers |
+| `src/main/java/org/ngengine/box2d4j` | Published Java 11 core API and implementation |
+| `src/samples/java/org/ngengine/box2d4j/samples` | Headless ports of upstream samples and interactive binding metadata |
+| `src/debugger/java/org/ngengine/box2d4j/debugger` | jMonkeyEngine viewer and JVM-specific scheduler adapter |
+| `src/test/java/org/ngengine/box2d4j` | Java regressions, API inventories, and C/C++ parity drivers |
 | `tools/parity` | Native probe programs used by parity tests |
 | `src/jmh/java` | JMH performance and allocation benchmarks |
 | `.github/workflows/ci.yml` | Build, unit, parity, and publishing gates |

@@ -145,7 +145,7 @@ Run with JDK 11. The last two commands compile and profile the Bridge sample.
 java -XX:+UseG1GC -Xms256m -Xmx256m \
   -Xlog:gc:file=build/profile-bridge.log:time,level,tags \
   -cp build/classes/java/main:build/classes/java/samples \
-  org.box2d4j.samples.Bridge 1200
+  org.ngengine.box2d4j.samples.Bridge 1200
 ```
 
 JMH writes `results.txt` and `results.json` under `build/reports/jmh`. The JFR

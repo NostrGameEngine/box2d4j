@@ -3,7 +3,7 @@
 An experimental Java 11 port of the
 [Box2D v3.1.1](https://github.com/erincatto/box2d/tree/v3.1.1) 2D physics engine.
 The core uses no JNI and preserves Box2D's `b2...` API names. Most functions
-are static methods on `org.box2d4j.B2`.
+are static methods on `org.ngengine.box2d4j.B2`.
 
 > [!WARNING]
 > **box2d4j is an experimental, AI-assisted port with limited human review.**
@@ -19,9 +19,9 @@ Add the core JAR from `build/libs/` to your classpath and save this example as
 `HelloBox2D.java`.
 
 ```java
-import org.box2d4j.*;
+import org.ngengine.box2d4j.*;
 
-import static org.box2d4j.B2.*;
+import static org.ngengine.box2d4j.B2.*;
 
 public class HelloBox2D {
     public static void main(String[] args) {
@@ -42,7 +42,7 @@ public class HelloBox2D {
 }
 ```
 
-See the [HelloWorld sample](src/samples/java/org/box2d4j/samples/HelloWorld.java)
+See the [HelloWorld sample](src/samples/java/org/ngengine/box2d4j/samples/HelloWorld.java)
 for a falling box with a ground collider.
 
 ## Build and test
@@ -91,7 +91,7 @@ and `userTaskContext` directly. The application owns the scheduler and calls
 while callbacks run, and `finish` must wait for every range in its task handle.
 Filter, pre-solve, friction, and restitution callbacks must be thread-safe
 when workers are enabled. For an executor-based implementation, see the
-[debugger's scheduler](src/debugger/java/org/box2d4j/debugger/DebuggerTaskScheduler.java).
+[debugger's scheduler](src/debugger/java/org/ngengine/box2d4j/debugger/DebuggerTaskScheduler.java).
 
 **Allocation.** Explicit Box2D buffers use `ByteBuffer.allocateDirect` by
 default. Install a global `b2AllocFcn`/`b2FreeFcn` pair with `B2.b2SetAllocator`

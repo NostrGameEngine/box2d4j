@@ -1,17 +1,17 @@
-package org.box2d4j.tools.parity;
+package org.ngengine.box2d4j.tools.parity;
 
-import org.box2d4j.B2;
-import org.box2d4j.b2BodyDef;
-import org.box2d4j.b2BodyId;
-import org.box2d4j.b2ContactData;
-import org.box2d4j.b2Counters;
-import org.box2d4j.b2Manifold;
-import org.box2d4j.b2ManifoldPoint;
-import org.box2d4j.b2Polygon;
-import org.box2d4j.b2Rot;
-import org.box2d4j.b2ShapeDef;
-import org.box2d4j.b2Vec2;
-import org.box2d4j.b2WorldId;
+import org.ngengine.box2d4j.B2;
+import org.ngengine.box2d4j.b2BodyDef;
+import org.ngengine.box2d4j.b2BodyId;
+import org.ngengine.box2d4j.b2ContactData;
+import org.ngengine.box2d4j.b2Counters;
+import org.ngengine.box2d4j.b2Manifold;
+import org.ngengine.box2d4j.b2ManifoldPoint;
+import org.ngengine.box2d4j.b2Polygon;
+import org.ngengine.box2d4j.b2Rot;
+import org.ngengine.box2d4j.b2ShapeDef;
+import org.ngengine.box2d4j.b2Vec2;
+import org.ngengine.box2d4j.b2WorldId;
 
 public final class DoubleDominoTrace {
     private static final int COUNT = 15;

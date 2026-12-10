@@ -63,9 +63,9 @@ test {
 }
 
 def parityTestClassPatterns = [
-    'org.box2d4j.*ParityTest',
-    'org.box2d4j.*SampleTest',
-    'org.box2d4j.MultithreadingTest'
+    'org.ngengine.box2d4j.*ParityTest',
+    'org.ngengine.box2d4j.*SampleTest',
+    'org.ngengine.box2d4j.MultithreadingTest'
 ]
 
 tasks.register('unitTest', Test) {
@@ -75,8 +75,8 @@ tasks.register('unitTest', Test) {
     classpath = sourceSets.test.runtimeClasspath
     useJUnitPlatform()
     filter {
-        includeTestsMatching('org.box2d4j.*')
-        includeTestsMatching('org.box2d4j.debugger.*')
+        includeTestsMatching('org.ngengine.box2d4j.*')
+        includeTestsMatching('org.ngengine.box2d4j.debugger.*')
         parityTestClassPatterns.each { classPattern ->
             excludeTestsMatching(classPattern)
         }
@@ -181,21 +181,21 @@ tasks.withType(Sign).configureEach {
 }
 
 application {
-    mainClass = 'org.box2d4j.samples.HelloWorld'
+    mainClass = 'org.ngengine.box2d4j.samples.HelloWorld'
 }
 
 tasks.register('runSamples', JavaExec) {
     group = 'application'
     description = 'Runs the headless Box2D sample suite.'
     classpath = sourceSets.samples.runtimeClasspath
-    mainClass = 'org.box2d4j.samples.SampleRunner'
+    mainClass = 'org.ngengine.box2d4j.samples.SampleRunner'
 }
 
 tasks.register('runDebugger', JavaExec) {
     group = 'application'
     description = 'Runs the interactive jMonkeyEngine Box2D sample debugger.'
     classpath = sourceSets.debugger.runtimeClasspath
-    mainClass = 'org.box2d4j.debugger.Box2D4JDebugger'
+    mainClass = 'org.ngengine.box2d4j.debugger.Box2D4JDebugger'
     environment '__GL_THREADED_OPTIMIZATIONS', '0'
     javaLauncher = javaToolchains.launcherFor {
         languageVersion = JavaLanguageVersion.of(11)
@@ -218,7 +218,7 @@ tasks.register('profileAllocations', JavaExec) {
     group = 'verification'
     description = 'Measures steady-state bytes allocated per physics step in representative scenes.'
     classpath = sourceSets.samples.runtimeClasspath
-    mainClass = 'org.box2d4j.samples.AllocationProfiler'
+    mainClass = 'org.ngengine.box2d4j.samples.AllocationProfiler'
     javaLauncher = javaToolchains.launcherFor {
         languageVersion = JavaLanguageVersion.of(11)
     }

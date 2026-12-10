@@ -71,7 +71,7 @@ of a known upstream path. **Missing** indicates an unimplemented path.
 - Gradle Java 11 project with wrapper, separate core/sample/debugger source
   sets, sources/Javadoc artifacts, Maven publishing/signing, and Nexus Publish
   Plugin configuration for `org.ngengine:box2d4j`.
-- C-style public names for structs and functions under `org.box2d4j`.
+- C-style public names for structs and functions under `org.ngengine.box2d4j`.
 - `DefaultDefinitionsParityTest` compares all 17 public `b2Default...`
   constructors with C, including null callback/context fields, worker count,
   filters/materials, event flags, definition cookies, explosion parameters,
@@ -1219,10 +1219,10 @@ and link `libm` for macOS and Linux compatibility.
 - `ParityTest.helloWorldMatchesUpstreamC` passes with zero tolerance for the
   simulated HelloWorld body transform after 90 steps.
 - `HelloWorldSampleTest` passes with zero tolerance for the headless
-  `org.box2d4j.samples.HelloWorld` sample result and output line against the
+  `org.ngengine.box2d4j.samples.HelloWorld` sample result and output line against the
   upstream C probe after 2400 steps.
 - `FallingHingesSampleTest` passes for the headless
-  `org.box2d4j.samples.FallingHinges` sample sleep step (`288`) and transform
+  `org.ngengine.box2d4j.samples.FallingHinges` sample sleep step (`288`) and transform
   hash (`0x35467e1e`) against the upstream C determinism helper.
 
 C and Java produce the same HelloWorld output at 2,400 steps.
