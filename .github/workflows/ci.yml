@@ -112,12 +112,16 @@ jobs:
           done
           exit "${missing}"
       - name: Publish snapshot
+        env:
+          ORG_GRADLE_PROJECT_ngeRegistryToken: ${{ secrets.NGE_MAVEN_PUBLISH_TOKEN }}
         if: github.event_name == 'push'
-        run: ./gradlew --no-daemon publishToSonatype --stacktrace
+        run: ./gradlew --no-daemon publishToSonatype --stacktrace ${{ secrets.NGE_MAVEN_PUBLISH_TOKEN != '' && 'publishAllPublicationsToNgeRegistryRepository' || '' }}
       - name: Publish release
+        env:
+          ORG_GRADLE_PROJECT_ngeRegistryToken: ${{ secrets.NGE_MAVEN_PUBLISH_TOKEN }}
         if: github.event_name == 'release'
         run: >-
           ./gradlew --no-daemon
-          publishToSonatype
+          publishToSonatype ${{ secrets.NGE_MAVEN_PUBLISH_TOKEN != '' && 'publishAllPublicationsToNgeRegistryRepository' || '' }}
           closeAndReleaseSonatypeStagingRepository
           --stacktrace
