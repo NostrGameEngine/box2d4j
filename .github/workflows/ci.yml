@@ -79,7 +79,8 @@ jobs:
     needs: [build, unit-tests, parity-tests]
     if: >-
       github.event_name == 'release' ||
-      (github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/'))
+      (github.event_name == 'push' && github.ref == 'refs/heads/master' &&
+       vars.NGE_PUBLISH_SNAPSHOTS == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
